@@ -1,0 +1,41 @@
+#![dialect(Rust)]
+// Independent educational model. Inputs come from the documented slider ranges.
+
+fn sample(round: usize, seeds: usize, influence: usize, series: usize) -> f64 {
+    if series == 1 {
+        return seeds as f64;
+    }
+    let mut adopted = [false; 100];
+    for i in 0..seeds {
+        adopted[i] = true;
+    }
+    for _ in 0..round {
+        let mut next = adopted;
+        for i in 0..100 {
+            let mut neighbors = 0;
+            for offset in [97, 98, 99, 1, 2, 3] {
+                if adopted[(i + offset) % 100] {
+                    neighbors += 1;
+                }
+            }
+            let threshold = 12 + (i * 17 + i / 3) % 34;
+            if neighbors * influence >= 6 * threshold {
+                next[i] = true;
+            }
+        }
+        adopted = next;
+    }
+    let mut count = 0;
+    for b in adopted {
+        if b {
+            count += 1;
+        }
+    }
+    count as f64
+}
+#[cfg(test)]
+#[test]
+fn example() {
+    assert_eq!(sample(30, 12, 0, 0), 12.0);
+    assert!(sample(30, 12, 100, 0) > 12.0);
+}
